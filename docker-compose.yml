@@ -1,0 +1,14 @@
+services:
+  paperstate:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "4040:3000"
+    volumes:
+      - paperstate_data:/app/app-data
+    environment:
+      APP_BASE_URL: "http://localhost:4040"
+      AUTH_SECRET: "change-me-to-a-long-random-secret"
+
+volumes:
+  paperstate_data:

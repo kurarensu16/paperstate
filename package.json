@@ -1,0 +1,22 @@
+{
+  "name": "paperstate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,magenta \"npm run dev --workspace=@paperstate/server\" \"npm run dev --workspace=@paperstate/web\"",
+    "build": "npm run build --workspace=@paperstate/shared && npm run build --workspace=@paperstate/web && npm run build --workspace=@paperstate/server",
+    "start": "npm run start --workspace=@paperstate/server",
+    "test": "npm run build --workspace=@paperstate/shared && npm run build --workspace=@paperstate/server && npm test --workspace=@paperstate/server",
+    "typecheck": "npm run typecheck --workspace=@paperstate/shared && npm run typecheck --workspace=@paperstate/server && npm run typecheck --workspace=@paperstate/web",
+    "db:generate": "npm run db:generate --workspace=@paperstate/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3"
+  }
+}
