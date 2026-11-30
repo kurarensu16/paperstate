@@ -296,14 +296,28 @@ export function ProjectSettingsView({
         </p>
 
         <div className="space-y-3">
-          <input
-            type="text"
-            disabled={!canEdit}
-            value={localDocsPath}
-            onChange={(e) => setLocalDocsPath(e.target.value)}
-            placeholder="C:\Users\you\my-app\docs"
-            className="w-full rounded-md border border-border bg-canvas px-3 py-1.5 font-mono text-xs text-primary placeholder:text-muted disabled:opacity-60"
-          />
+          <div className="flex gap-2">
+            <input
+              type="text"
+              disabled={!canEdit}
+              value={localDocsPath}
+              onChange={(e) => setLocalDocsPath(e.target.value)}
+              placeholder="C:\Users\you\my-app\docs"
+              className="flex-1 rounded-md border border-border bg-canvas px-3 py-1.5 font-mono text-xs text-primary placeholder:text-muted disabled:opacity-60"
+            />
+            {canEdit && window.paperstateDesktop?.pickFolder && (
+              <Button
+                type="button"
+                onClick={async () => {
+                  const picked = await window.paperstateDesktop?.pickFolder();
+                  if (picked) setLocalDocsPath(picked);
+                }}
+                className="shrink-0 rounded-md border border-border bg-canvas px-3 py-1.5 text-xs font-medium text-primary hover:bg-subtle"
+              >
+                Browse...
+              </Button>
+            )}
+          </div>
 
           {canEdit && (
             <div className="flex flex-wrap items-center gap-2">

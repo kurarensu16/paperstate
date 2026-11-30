@@ -519,6 +519,17 @@ export interface SetupStatusResponse {
   needsSetup: boolean;
 }
 
+export interface BackupInfoResponse {
+  dataDir: string;
+  dbSizeBytes: number;
+  storageSizeBytes: number;
+  totalSizeBytes: number;
+  fileCount: number;
+  organizationCount: number;
+  projectCount: number;
+  documentCount: number;
+}
+
 export interface AuthUser {
   id: string;
   email: string;

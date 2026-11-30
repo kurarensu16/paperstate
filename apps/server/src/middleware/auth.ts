@@ -1,13 +1,14 @@
 import type { AuthUser, WorkspaceRole } from "@paperstate/shared";
 import { hasWorkspaceRole } from "@paperstate/shared";
-import { and, eq, gt } from "drizzle-orm";
+import { and, asc, desc, eq, gt } from "drizzle-orm";
 import type { Context, MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { ulid } from "ulid";
 import { env } from "../config/env.js";
 import { db } from "../db/client.js";
 import { sessions, users, workspaceMembers, workspaces } from "../db/schema.js";
-import { generateSessionToken, sha256Hex } from "../lib/crypto.js";
+import { generateSessionToken, hashPassword, sha256Hex } from "../lib/crypto.js";
+import { createWorkspaceForUser } from "../modules/workspaces/service.js";
 
 export const SESSION_COOKIE_NAME = "paperstate_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -59,9 +60,69 @@ export async function clearUserSession(c: Context): Promise<void> {
   deleteCookie(c, SESSION_COOKIE_NAME, { path: "/" });
 }
 
+let cachedLocalUser: AuthUser | null = null;
+
+export async function ensureLocalDesktopUser(): Promise<AuthUser> {
+  if (cachedLocalUser) return cachedLocalUser;
+
+  const existing = await db
+    .select()
+    .from(users)
+    .orderBy(desc(users.isInstanceAdmin), asc(users.createdAt))
+    .limit(1);
+
+  if (existing[0]) {
+    cachedLocalUser = {
+      id: existing[0].id,
+      email: existing[0].email,
+      name: existing[0].name,
+      isInstanceAdmin: existing[0].isInstanceAdmin === 1,
+      createdAt: existing[0].createdAt,
+    };
+    return cachedLocalUser;
+  }
+
+  const userId = ulid();
+  const now = Date.now();
+  const passwordHash = await hashPassword(generateSessionToken());
+
+  await db.insert(users).values({
+    id: userId,
+    email: "local@paperstate.app",
+    name: "Local Owner",
+    passwordHash,
+    isInstanceAdmin: 1,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await createWorkspaceForUser({
+    userId,
+    name: "Personal",
+    description: "Default organization",
+    color: "#6366F1",
+  });
+
+  cachedLocalUser = {
+    id: userId,
+    email: "local@paperstate.app",
+    name: "Local Owner",
+    isInstanceAdmin: true,
+    createdAt: now,
+  };
+  return cachedLocalUser;
+}
+
 export const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   const token = getCookie(c, SESSION_COOKIE_NAME);
   if (!token) {
+    if (env.LOCAL_DESKTOP_MODE) {
+      const localUser = await ensureLocalDesktopUser();
+      c.set("sessionId", "local-desktop");
+      c.set("user", localUser);
+      await next();
+      return;
+    }
     return c.json(
       {
         error: {

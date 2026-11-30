@@ -11,9 +11,10 @@ dotenv.config({ path: path.join(REPO_ROOT, ".env") });
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   HOST: z.string().default("127.0.0.1"),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  PORT: z.coerce.number().int().min(0).max(65535).default(3000),
   APP_BASE_URL: z.string().url().default("http://localhost:3000"),
   APP_DATA_DIR: z.string().default(path.join(REPO_ROOT, "app-data")),
+  WEB_DIST_DIR: z.string().optional(),
   DATABASE_URL: z.string().optional(),
   DATABASE_AUTH_TOKEN: z.string().optional(),
   AUTH_SECRET: z
@@ -43,5 +44,8 @@ export const env = {
   REPO_ROOT,
   APP_DATA_DIR: resolvedDataDir,
   DATABASE_URL: databaseUrl,
-  WEB_DIST_DIR: path.join(REPO_ROOT, "apps", "web", "dist"),
+  WEB_DIST_DIR: parsed.WEB_DIST_DIR
+    ? path.resolve(parsed.WEB_DIST_DIR)
+    : path.join(REPO_ROOT, "apps", "web", "dist"),
+  LOCAL_DESKTOP_MODE: process.env.PAPERSTATE_LOCAL_DESKTOP === "1",
 };

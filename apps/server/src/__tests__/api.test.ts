@@ -542,4 +542,26 @@ describe("Paperstate API integration suite", () => {
       fs.rmSync(syncDir, { recursive: true, force: true });
     }
   });
+
+  it("reports local backup info and exports a full backup zip with SQLite DB and storage", async () => {
+    const infoRes = await app.request("/api/v1/backup/info", {
+      headers: { Cookie: ownerCookie },
+    });
+    assert.equal(infoRes.status, 200);
+    const info = await json(infoRes);
+    assert.ok(typeof info.dataDir === "string" && info.dataDir.length > 0);
+    assert.ok(info.dbSizeBytes > 0);
+    assert.ok(info.organizationCount >= 1);
+
+    const exportRes = await app.request("/api/v1/backup/export", {
+      headers: { Cookie: ownerCookie },
+    });
+    assert.equal(exportRes.status, 200);
+    assert.equal(exportRes.headers.get("content-type"), "application/zip");
+    const zipBuf = Buffer.from(await exportRes.arrayBuffer());
+    const archive = await JSZip.loadAsync(zipBuf);
+    assert.ok(archive.file("db/paperstate.sqlite"), "includes sqlite db");
+    assert.ok(archive.file("manifest.json"), "includes manifest.json");
+    assert.ok(archive.file("RESTORE.txt"), "includes RESTORE.txt");
+  });
 });

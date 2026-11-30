@@ -3,6 +3,7 @@ node_modules/
 
 # Build outputs
 dist/
+apps/desktop/release/
 *.tsbuildinfo
 
 # Local runtime data (SQLite DB + uploaded documents)

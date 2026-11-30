@@ -11,6 +11,7 @@ import {
   Buildings,
   FileText,
   GearSix,
+  HardDrive,
   ListChecks,
   MagnifyingGlass,
   Moon,
@@ -22,7 +23,6 @@ import {
   Sun,
   Trash,
   UploadSimple,
-  Users,
   X,
 } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,6 +36,7 @@ import {
 } from "@ui-sdk/react/menu";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AuthScreen } from "./components/AuthScreen";
+import { BackupDataDialog } from "./components/BackupDataDialog";
 import { CommandPalette } from "./components/CommandPalette";
 import { CreateProjectDialog } from "./components/CreateProjectDialog";
 import { CreateWorkspaceDialog } from "./components/CreateWorkspaceDialog";
@@ -60,7 +61,6 @@ type NavKey =
   | "organizations"
   | "projects"
   | "org_radar"
-  | "org_team"
   | "org_settings"
   | "overview"
   | "documents"
@@ -117,6 +117,7 @@ export function App() {
   >(undefined);
   const [commandOpen, setCommandOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
 
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -154,7 +155,6 @@ export function App() {
     activeNav !== "organizations" &&
     activeNav !== "projects" &&
     activeNav !== "org_radar" &&
-    activeNav !== "org_team" &&
     activeNav !== "org_settings" &&
     Boolean(activeProject);
 
@@ -616,6 +616,15 @@ export function App() {
                 <span>Your organizations</span>
               </MenuItem>
               <MenuItem
+                value="backup"
+                label="Backup & Local Data"
+                onSelect={() => setBackupOpen(true)}
+                className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-primary outline-none data-highlighted:bg-subtle"
+              >
+                <HardDrive size={14} className="text-muted" />
+                <span>Backup &amp; Local Data</span>
+              </MenuItem>
+              <MenuItem
                 value="logout"
                 label="Sign out"
                 onSelect={() => void handleLogout()}
@@ -670,7 +679,6 @@ export function App() {
         {activeOrg &&
           (activeNav === "projects" ||
             activeNav === "org_radar" ||
-            activeNav === "org_team" ||
             activeNav === "org_settings") && (
             <aside className="flex w-12 shrink-0 flex-col items-center justify-between border-r border-border bg-surface py-3">
               <div className="flex flex-col items-center gap-1.5">
@@ -711,26 +719,6 @@ export function App() {
                   <ListChecks
                     size={17}
                     weight={activeNav === "org_radar" ? "fill" : "regular"}
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  title="Team & Access"
-                  aria-label="Team & Access"
-                  onClick={() => {
-                    setOpenDocumentId(null);
-                    setActiveNav("org_team");
-                  }}
-                  className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
-                    activeNav === "org_team"
-                      ? "bg-subtle text-primary"
-                      : "text-muted hover:bg-subtle/60 hover:text-primary"
-                  }`}
-                >
-                  <Users
-                    size={17}
-                    weight={activeNav === "org_team" ? "fill" : "regular"}
                   />
                 </button>
 
@@ -973,11 +961,10 @@ export function App() {
                 setOpenDocumentId(docId);
               }}
             />
-          ) : activeNav === "org_team" || activeNav === "org_settings" ? (
+          ) : activeNav === "org_settings" ? (
             <WorkspaceSettingsView
               workspace={activeOrg}
-              currentUserId={user.id}
-              section={activeNav === "org_team" ? "team" : "settings"}
+              onOpenBackup={() => setBackupOpen(true)}
               onUpdated={() =>
                 queryClient.invalidateQueries({ queryKey: ["auth-me"] })
               }
@@ -1128,6 +1115,8 @@ export function App() {
       )}
 
       <HelpGuideDialog open={helpOpen} onOpenChange={setHelpOpen} />
+
+      <BackupDataDialog open={backupOpen} onOpenChange={setBackupOpen} />
 
       <CommandPalette
         open={commandOpen}

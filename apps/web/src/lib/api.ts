@@ -1,4 +1,5 @@
 import type {
+  BackupInfoResponse,
   CustomPropertyDto,
   CustomPropertyType,
   DocCategory,
@@ -496,5 +497,10 @@ export const api = {
     if (workspaceId) qs.set("workspaceId", workspaceId);
     if (projectId) qs.set("projectId", projectId);
     return request<SearchResponse>(`/api/v1/search?${qs.toString()}`);
+  },
+
+  backup: {
+    info: () => request<BackupInfoResponse>("/api/v1/backup/info"),
+    exportUrl: () => "/api/v1/backup/export",
   },
 };

@@ -1,6 +1,7 @@
 {
   "name": "paperstate",
   "version": "0.1.0",
+  "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -11,6 +12,8 @@
     "dev": "concurrently -n server,web -c blue,magenta \"npm run dev --workspace=@paperstate/server\" \"npm run dev --workspace=@paperstate/web\"",
     "build": "npm run build --workspace=@paperstate/shared && npm run build --workspace=@paperstate/web && npm run build --workspace=@paperstate/server",
     "start": "npm run start --workspace=@paperstate/server",
+    "desktop": "npm run build && npm run start --workspace=@paperstate/desktop",
+    "build:desktop": "npm run build && npm run dist --workspace=@paperstate/desktop",
     "test": "npm run build --workspace=@paperstate/shared && npm run build --workspace=@paperstate/server && npm test --workspace=@paperstate/server",
     "typecheck": "npm run typecheck --workspace=@paperstate/shared && npm run typecheck --workspace=@paperstate/server && npm run typecheck --workspace=@paperstate/web",
     "db:generate": "npm run db:generate --workspace=@paperstate/server"

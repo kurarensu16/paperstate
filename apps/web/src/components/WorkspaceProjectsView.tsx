@@ -437,12 +437,6 @@ export function WorkspaceProjectsView({
                 {formatBytes(organization.storageBytes)}
               </dd>
             </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-muted">Team members</dt>
-              <dd className="font-mono font-medium text-primary">
-                {organization.memberCount}
-              </dd>
-            </div>
           </dl>
         </aside>
       </div>
